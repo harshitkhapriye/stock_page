@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventory dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #FBF3EC;
+    color: #241F1A;
+    min-height: 100vh;
+  }
+
+  /* ---------- Top header ---------- */
+  header.topbar {
+    background: #FFFFFF;
+    border-bottom: 1px solid #F0E2D4;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .brand .mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #F97316;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  .brand span {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 17px;
+    color: #241F1A;
+  }
+
+  .search {
+    flex: 1;
+    min-width: 180px;
+    max-width: 380px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #FBF3EC;
+    border: 1px solid #F0E2D4;
+    border-radius: 10px;
+    padding: 9px 14px;
+    color: #A99C8C;
+    font-size: 13.5px;
+  }
+
+  .search svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+  .navpills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .navpills .pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    background: #FBF3EC;
+    font-size: 13px;
+    font-weight: 500;
+    color: #4A4136;
+    white-space: nowrap;
+  }
+
+  .navpills .pill svg { width: 14px; height: 14px; }
+  .navpills .pill.orange svg { color: #F97316; }
+  .navpills .pill.gold svg { color: #D97706; }
+  .navpills .pill.blue svg { color: #4F46E5; }
+  .navpills .pill.green svg { color: #16A34A; }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-left: auto;
+  }
+
+  .bell {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #FBF3EC;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bell svg { width: 17px; height: 17px; color: #4A4136; }
+
+  .bell .dot {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    background: #F97316;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 20px;
+    padding: 1px 5px;
+  }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #1E293B;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  /* ---------- Main ---------- */
+  .main {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 26px 28px 56px;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(120deg, #FDEEE0 0%, #FDF6EE 100%);
+    border-radius: 18px;
+    padding: 26px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 24px;
+    color: #241F1A;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hero h1 svg { width: 20px; height: 20px; color: #F97316; }
+
+  .hero .meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .hero .meta .chip {
+    font-size: 12px;
+    color: #6B6155;
+    background: rgba(255,255,255,0.7);
+    padding: 5px 11px;
+    border-radius: 20px;
+  }
+
+  .rate-cards {
+    display: flex;
+    gap: 14px;
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .rate-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 14px 18px;
+    min-width: 160px;
+  }
+
+  .rate-card .rt-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .rate-card.gold .rt-label { color: #EA580C; }
+  .rate-card.silver .rt-label { color: #4F46E5; }
+  .rate-card .rt-label svg { width: 13px; height: 13px; }
+
+  .rate-card .rt-value {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: #241F1A;
+  }
+
+  .rate-card .rt-value .u { font-family: 'Inter'; font-weight: 400; font-size: 12px; color: #8A8272; }
+  .rate-card .rt-change { font-size: 12px; font-weight: 600; color: #16A34A; margin-left: 6px; }
+
+  .update-btn {
+    background: #F97316;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-weight: 600;
+    font-size: 13.5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s ease;
+    align-self: center;
+  }
+
+  .update-btn:hover { background: #EA580C; }
+  .update-btn svg { width: 15px; height: 15px; }
+
+  /* Summary stats */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 26px;
+  }
+
+  .summary .stat {
+    background: #fff;
+    border: 1px solid #F0E2D4;
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+
+  .summary .stat .l {
+    font-size: 12px;
+    color: #8A8272;
+    margin-bottom: 6px;
+  }
+
+  .summary .stat .n {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 24px;
+  }
+
+  .summary .stat.all .n     { color: #241F1A; }
+  .summary .stat.low .n     { color: #DC2626; }
+  .summary .stat.need .n    { color: #D97706; }
+  .summary .stat.healthy .n { color: #16A34A; }
+
+  /* Section header */
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .section-head h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #241F1A;
+  }
+
+  .section-head p {
+    font-size: 12.5px;
+    color: #8A8272;
+    margin-top: 2px;
+  }
+
+  .section-actions { display: flex; gap: 10px; }
+
+  .btn-outline, .btn-solid {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+  }
+
+  .btn-outline {
+    background: #fff;
+    border: 1px solid #F0E2D4;
+    color: #4A4136;
+  }
+  .btn-outline:hover { border-color: #F97316; color: #F97316; }
+
+  .btn-solid { background: #F97316; color: #fff; }
+  .btn-solid:hover { background: #EA580C; }
+  .btn-outline svg, .btn-solid svg { width: 14px; height: 14px; }
+
+  /* Cards grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid #F0E2D4;
+    border-radius: 16px;
+    padding: 20px;
+    position: relative;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .card:hover {
+    box-shadow: 0 8px 24px rgba(36,31,26,0.06);
+    transform: translateY(-2px);
+  }
+
+  .card .low-tag {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: #DC2626;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+
+  .icon-badge {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+
+  .icon-badge svg { width: 22px; height: 22px; }
+
+  .icon-badge.green  { background: #DCFCE7; }
+  .icon-badge.green svg  { color: #16A34A; }
+  .icon-badge.indigo { background: #E0E7FF; }
+  .icon-badge.indigo svg { color: #4F46E5; }
+  .icon-badge.red    { background: #FEE2E2; }
+  .icon-badge.red svg    { color: #DC2626; }
+  .icon-badge.orange { background: #FFE8D9; }
+  .icon-badge.orange svg { color: #F97316; }
+  .icon-badge.amber  { background: #FEF3C7; }
+  .icon-badge.amber svg  { color: #D97706; }
+
+  .card .label {
+    font-size: 13px;
+    color: #8A8272;
+    font-style: italic;
+    margin-bottom: 6px;
+  }
+
+  .card .qty {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 26px;
+    color: #F97316;
+  }
+
+  .card .qty .unit {
+    font-family: 'Inter';
+    font-weight: 400;
+    font-size: 13px;
+    color: #8A8272;
+    margin-left: 4px;
+  }
+
+  .bar-track {
+    width: 100%;
+    height: 5px;
+    border-radius: 4px;
+    background: #F3E9DE;
+    margin: 14px 0 10px;
+    overflow: hidden;
+  }
+
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s ease; }
+  .bar-fill.low     { background: #DC2626; }
+  .bar-fill.need    { background: #D97706; }
+  .bar-fill.healthy { background: #16A34A; }
+
+  .status {
+    display: inline-block;
+    padding: 3px 11px;
+    border-radius: 20px;
+    font-size: 10.5px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .status.low     { background: #FEE2E2; color: #DC2626; }
+  .status.need    { background: #FEF3C7; color: #D97706; }
+  .status.healthy { background: #DCFCE7; color: #16A34A; }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .controls button {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid #F0E2D4;
+    background: #FBF3EC;
+    color: #F97316;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .controls button:hover { background: #FFE8D9; border-color: #F97316; }
+  .controls button:active { transform: scale(0.95); }
+
+  .controls input {
+    width: 62px;
+    text-align: center;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid #F0E2D4;
+    color: #241F1A;
+    font-size: 13.5px;
+    font-family: 'Inter';
+    padding: 5px 0;
+  }
+  .controls input:focus { outline: none; border-bottom-color: #F97316; }
+  .controls input::-webkit-outer-spin-button,
+  .controls input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  /* Total value strip */
+  .value-strip {
+    background: #fff;
+    border: 1px solid #F0E2D4;
+    border-radius: 16px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .value-strip .vl { font-size: 13px; color: #8A8272; }
+  .value-strip .vn {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 26px;
+    color: #241F1A;
+  }
+  .value-strip small { display: block; font-size: 11px; color: #A99C8C; margin-top: 4px; font-weight: 400; }
+
+  @media (max-width: 760px) {
+    .navpills, .search { display: none; }
+    .main { padding: 20px 16px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">JD</div>
+    <span>Just Udhari</span>
+  </div>
+
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+    Type here to search
+  </div>
+
+  <div class="navpills">
+    <div class="pill orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>Billing</div>
+    <div class="pill gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 9v6"/></svg>Inventory</div>
+    <div class="pill blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12a7 7 0 1 1 7 7"/><path d="M5 12v5h5"/></svg>Udhar</div>
+    <div class="pill green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4Z"/></svg>Scheme</div>
+  </div>
+
+  <div class="header-right">
+    <div class="bell">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+      <span class="dot" id="notifCount">3</span>
+    </div>
+    <div class="avatar">hk</div>
+  </div>
+</header>
+
+<main class="main">
+
+  <div class="hero">
+    <div>
+      <h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 20 8 17 21 7 21 4 8Z"/></svg>Just Udhari jewellery dashboard</h1>
+      <div class="meta">
+        <div class="chip" id="lastUpdated">Last updated —</div>
+        <div class="chip">Market: Stable</div>
+      </div>
+    </div>
+
+    <div class="rate-cards">
+      <div class="rate-card gold">
+        <div class="rt-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12h6"/></svg>Gold rate</div>
+        <div class="rt-value" id="goldRate">₹0<span class="u">/gm</span></div>
+      </div>
+      <div class="rate-card silver">
+        <div class="rt-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 20 8 17 21 7 21 4 8Z"/></svg>Silver rate</div>
+        <div class="rt-value" id="silverRate">₹0<span class="u">/gm</span></div>
+      </div>
+      <button class="update-btn" onclick="updateRates()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v5h5"/><path d="M20 20v-5h-5"/><path d="M4 9a8 8 0 0 1 14-4.7M20 15a8 8 0 0 1-14 4.7"/></svg>
+        Update
+      </button>
+    </div>
+  </div>
+
+  <div class="summary" id="summary"></div>
+
+  <div class="section-head">
+    <div>
+      <h2>Inventory stock</h2>
+      <p>Current available stock across categories</p>
+    </div>
+    <div class="section-actions">
+      <button class="btn-outline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 21h16"/></svg>Import</button>
+      <button class="btn-solid" onclick="addNew()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add new</button>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="value-strip">
+    <div>
+      <div class="vl">Estimated precious metal value</div>
+      <div class="vn" id="totalValue">₹0</div>
+      <small>Gold + silver stock × current rate. Updates live as rates or stock change.</small>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const icons = {
+    gold: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>',
+    silver: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 20 9l-3 4 3 4-8 5-8-5 3-4-3-4Z"/></svg>',
+    jewellery: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="8" rx="7" ry="4"/><path d="M9 10c0 3 1 8 3 10 2-2 3-7 3-10"/></svg>',
+    stone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 3h10l4 6-9 12L3 9Z"/><path d="M3 9h18M9 3l3 6 3-6"/></svg>',
+    franchise: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20 6 8l6-5 6 5 2 12Z"/><circle cx="12" cy="11" r="2"/></svg>'
+  };
+
+  function randomKg() { return Math.round(Math.random() * 900) / 1000; }
+  function randomCount() { return Math.floor(Math.random() * 100); }
+
+  const items = [
+    { name: "Gold",                icon: icons.gold,      color: "amber",  qty: randomKg(),    unit: "kg",    type: "weight", max: 0.9 },
+    { name: "Silver",               icon: icons.silver,    color: "indigo", qty: randomKg(),    unit: "kg",    type: "weight", max: 0.9 },
+    { name: "Artificial jewellery", icon: icons.jewellery, color: "red",    qty: randomCount(), unit: "items", type: "count",  max: 99 },
+    { name: "Stone",                icon: icons.stone,     color: "orange", qty: randomCount(), unit: "items", type: "count",  max: 99 },
+    { name: "Franchise",            icon: icons.franchise, color: "green",  qty: randomCount(), unit: "items", type: "count",  max: 99 }
+  ];
+
+  let goldRate = 6200;   // Rs per gram
+  let silverRate = 82;   // Rs per gram
+
+  const grid = document.getElementById('grid');
+  const summary = document.getElementById('summary');
+
+  function stampTime() {
+    document.getElementById('lastUpdated').textContent =
+      'Last updated: ' + new Date().toLocaleString(undefined, { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function getStatus(item) {
+    if (item.type === "weight") {
+      const grams = item.qty * 1000;
+      if (grams < 200) return { text: "Low stock", cls: "low" };
+      if (grams <= 500) return { text: "Need stock", cls: "need" };
+      return { text: "Healthy availability", cls: "healthy" };
+    } else {
+      if (item.qty < 10) return { text: "Low stock", cls: "low" };
+      if (item.qty <= 30) return { text: "Need stock", cls: "need" };
+      return { text: "Healthy availability", cls: "healthy" };
+    }
+  }
+
+  function formatQty(item) {
+    return item.type === "weight" ? item.qty.toFixed(3) : item.qty;
+  }
+
+  function renderRates() {
+    document.getElementById('goldRate').innerHTML = '₹' + goldRate.toLocaleString('en-IN') + '<span class="u">/gm</span>';
+    document.getElementById('silverRate').innerHTML = '₹' + silverRate.toLocaleString('en-IN') + '<span class="u">/gm</span>';
+  }
+
+  function renderValue() {
+    const gold = items.find(i => i.name === "Gold");
+    const silver = items.find(i => i.name === "Silver");
+    const total = (gold.qty * 1000 * goldRate) + (silver.qty * 1000 * silverRate);
+    document.getElementById('totalValue').textContent = '₹' + Math.round(total).toLocaleString('en-IN');
+  }
+
+  function renderSummary() {
+    const counts = { low: 0, need: 0, healthy: 0 };
+    items.forEach(item => counts[getStatus(item).cls]++);
+    summary.innerHTML = `
+      <div class="stat all"><div class="l">Categories tracked</div><div class="n">${items.length}</div></div>
+      <div class="stat low"><div class="l">Low stock</div><div class="n">${counts.low}</div></div>
+      <div class="stat need"><div class="l">Need stock</div><div class="n">${counts.need}</div></div>
+      <div class="stat healthy"><div class="l">Healthy</div><div class="n">${counts.healthy}</div></div>
+    `;
+  }
+
+  function render() {
+    grid.innerHTML = '';
+    items.forEach((item, i) => {
+      const status = getStatus(item);
+      const pct = Math.min(100, Math.round((item.qty / item.max) * 100));
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        ${status.cls === 'low' ? '<div class="low-tag">Low stock</div>' : ''}
+        <div class="icon-badge ${item.color}">${item.icon}</div>
+        <div class="label">${item.name}</div>
+        <div class="qty">${formatQty(item)}<span class="unit">${item.unit}</span></div>
+        <div class="bar-track"><div class="bar-fill ${status.cls}" style="width:${pct}%"></div></div>
+        <div class="status ${status.cls}">${status.text}</div>
+        <div class="controls">
+          <button aria-label="Decrease ${item.name}" onclick="changeQty(${i}, -1)">−</button>
+          <input type="number" step="${item.type === 'weight' ? '0.001' : '1'}" value="${formatQty(item)}" onchange="setQty(${i}, this.value)">
+          <button aria-label="Increase ${item.name}" onclick="changeQty(${i}, 1)">+</button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+    renderSummary();
+    renderValue();
+  }
+
+  function changeQty(i, delta) {
+    const item = items[i];
+    const step = item.type === "weight" ? delta * 0.05 : delta;
+    item.qty = Math.max(0, item.qty + step);
+    if (item.type === "weight") item.qty = Math.round(item.qty * 1000) / 1000;
+    render();
+  }
+
+  function setQty(i, value) {
+    const item = items[i];
+    const v = parseFloat(value);
+    item.qty = isNaN(v) || v < 0 ? 0 : v;
+    render();
+  }
+
+  function updateRates() {
+    goldRate = Math.round(goldRate * (1 + (Math.random() * 0.02 - 0.01)));
+    silverRate = Math.round(silverRate * (1 + (Math.random() * 0.02 - 0.01)));
+    renderRates();
+    renderValue();
+    stampTime();
+  }
+
+  function addNew() {
+    const franchise = items.find(i => i.name === "Franchise");
+    franchise.qty += 1;
+    render();
+  }
+
+  stampTime();
+  renderRates();
+  render();
+</script>
+
+</body>
+</html>
